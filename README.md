@@ -20,4 +20,4 @@ Select a game → **controller icon → Edit Layout → Buttons**. Enable Steam 
 
 Tested on SteamOS 3.10.3 with the `deck` user, one `3537:1035` receiver and revision 1.37. Other IDs, Bluetooth and wired mode are unsupported.
 
-The receiver keeps its 125 µs USB interval at the 8 kHz setting. **8 kHz is the polling rate.** Live stick changes vary with movement. Motion and extra buttons arrive separately at about 245 Hz. [Measurements, troubleshooting and source build](NOTES.md)
+**8 kHz applies to USB polling.** Stick changes vary with movement. Motion and extra buttons arrive at about 245 Hz. Steam's virtual Xbox output ran at about 500 Hz in one game. [Measurements and troubleshooting](NOTES.md)

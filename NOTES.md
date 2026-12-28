@@ -10,6 +10,7 @@ On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam'
 
 - With live movement the busiest measured second had 4,631 changed stick packets and 4,687 virtual reports including telemetry. No matched before-and-after latency test was performed.
 - In a separate eight-second throughput test, Steam's controller thread read about 8,000 reports per second, estimated from bytes read divided by report size. This test repeated the current position. It measures throughput, not fresh samples or in-game delivery.
+- During one game, Steam read about 2,270–4,272 reports per second. Stick changes on Steam’s virtual Xbox pad were typically 2.007 ms apart (about 500 Hz). The bridge does not change Steam Input's client-wide polling interval. A game can see a lower rate than the receiver.
 - SDL reports a nominal sensor rate of 1,000 Hz. Physical motion updates were about 240–250 Hz. Games that use SDL's generated timestamps may need gyro sensitivity adjustments.
 
 ## Troubleshooting
