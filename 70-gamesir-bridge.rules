@@ -1,0 +1,2 @@
+# This virtual GameSir only. Do not change access to /dev/uhid or physical HID devices.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", DEVPATH=="/devices/virtual/misc/uhid/0003:3537:10B8.*/hidraw/hidraw*", OWNER="deck", MODE="0600", TAG+="uaccess"

@@ -1,0 +1,30 @@
+# How it works
+
+The service claims USB interface 0 from xpad and reads Xbox 360 input directly. Interface 1 supplies the four extra buttons and motion over GameSir report 0x12. The bridge combines them into a virtual GameSir pad (`3537:10b8`) using Linux UHID. It forwards rumble to the receiver.
+
+The launcher opens /dev/uhid and drops privileges to deck. A udev rule grants access to the matching virtual controller. The physical receiver needs normal seat access to usbfs and hidraw. No custom kernel module or changes to Steam's global settings are required.
+
+## Measurements
+
+On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam's SDL runtime reported each press independently, both sticks, both triggers and all three gyro axes. Rumble was confirmed on the controller.
+
+- With live movement the busiest measured second had 4,631 changed stick packets and 4,687 virtual reports including telemetry. No matched before-and-after latency test was performed.
+- In a separate eight-second throughput test, Steam's controller thread read about 8,000 reports per second, estimated from bytes read divided by report size. This test repeated the current position. It measures throughput, not fresh samples or in-game delivery.
+- SDL reports a nominal sensor rate of 1,000 Hz. Physical motion updates were about 240–250 Hz. Games that use SDL's generated timestamps may need gyro sensitivity adjustments.
+
+## Troubleshooting
+
+- Check `systemctl status gamesir-bridge` and `journalctl -u gamesir-bridge -n 15`.
+- If the controller stays in Xbox mode, check `lsusb -t` for a 480M link, open Steam and replug the receiver. The bridge waits for a high-speed connection and a live telemetry stream. If Steam misses the startup window, run `sudo systemctl restart gamesir-bridge`.
+- For normal Xbox input run `sudo systemctl disable --now gamesir-bridge`. Replug if necessary. To resume, run `sudo systemctl enable --now gamesir-bridge`.
+- Stopping the service and restarting it were tested. Check it after SteamOS updates or suspend. Remove the previous release before installing an update.
+
+## Build
+
+On Linux with a C compiler and Linux userspace headers, run `make check`. The self-test checks report translation without USB access. Build a portable x86-64 binary with `make CC="zig cc -target x86_64-linux-musl" LDFLAGS="-static -s"` in a clean checkout. The release uses Zig 0.14.1.
+
+The optional `--probe` mode takes over the receiver for 24 seconds. Only run it with the service stopped. For a short diagnostic while the service is active, send SIGUSR2 to the worker process to log rate counters for three minutes. SIGUSR1 requests the idle throughput test. Real main-controller input interrupts that test.
+
+## Protocol references
+
+[SDL GameSir HIDAPI](https://github.com/libsdl-org/SDL/blob/main/src/joystick/hidapi/SDL_hidapi_gamesir.c) for native reports and rumble, [Linux xpad](https://github.com/torvalds/linux/blob/master/drivers/input/joystick/xpad.c) for the Xbox USB layout, and [PandaPro8K](https://github.com/Ab0ut47Pandas/PandaPro8K/blob/main/src/bridge/panda_enhanced_stream.cpp) and [Deadband](https://github.com/broroeror/deadband/blob/main/vendors/gamesir/enhanced.py) for the extra input fields.

@@ -1,0 +1,27 @@
+[Unit]
+Description=GameSir G7 Pro 8K wireless controller bridge
+After=systemd-udevd.service
+StartLimitBurst=3
+StartLimitIntervalSec=120
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/modprobe uhid
+ExecStart=/bin/sh -ec 'exec 3<>/dev/uhid; exec /usr/bin/setpriv --reuid=deck --regid=deck --init-groups --no-new-privs /etc/gamesir-bridge/gamesir-bridge --service'
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
