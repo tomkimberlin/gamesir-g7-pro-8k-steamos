@@ -8,6 +8,8 @@ The launcher opens /dev/uhid and drops privileges to deck. A udev rule grants ac
 
 On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam's SDL runtime reported each press independently, both sticks, both triggers and all three gyro axes. Rumble was confirmed on the controller.
 
+- On the same 2.4 GHz receiver (revision 1.37), native GameSir mode settled at a 1 ms USB input interval (1,000 Hz). XInput kept its 125 µs interval (8,000 Hz) with the bridge running. The bridge reads the extra controls through a second interface, so the primary interface can stay in XInput.
+- In native GameSir mode, the receiver sent 11,983 reports in 12 seconds. During steady movement, the left stick position changed about 100 times per second. Many reports repeated the previous position.
 - With live movement the busiest measured second had 4,631 changed stick packets and 4,687 virtual reports including telemetry. No matched before-and-after latency test was performed.
 - In a separate eight-second throughput test, Steam's controller thread read about 8,000 reports per second, estimated from bytes read divided by report size. This test repeated the current position. It measures throughput, not fresh samples or in-game delivery.
 - During one game, Steam read about 2,270–4,272 reports per second. Stick changes on Steam’s virtual Xbox pad were typically 2.007 ms apart (about 500 Hz). The bridge does not change Steam Input's client-wide polling interval. A game can see a lower rate than the receiver.
