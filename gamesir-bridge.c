@@ -226,8 +226,8 @@ static int emit(int fd, struct uhid_event *ev) {
 }
 static void destroy(int fd) {
     uint32_t type = UHID_DESTROY;
-    if (fd >= 0)
-        (void)write(fd, &type, sizeof type);
+    if (fd >= 0 && write(fd, &type, sizeof type) != sizeof type)
+        perror("destroy virtual controller");
 }
 struct transfer {
     byte packet[32];
@@ -370,14 +370,16 @@ static int worker(struct receiver r, int vh, int duration) {
                     struct uhid_event rep = {.type = UHID_GET_REPORT_REPLY};
                     rep.u.get_report_reply.id = u.u.get_report.id;
                     rep.u.get_report_reply.err = EIO;
-                    (void)write(vh, &rep, sizeof rep);
+                    if (write(vh, &rep, sizeof rep) != sizeof rep)
+                        errors++;
                     break;
                 }
                 case UHID_SET_REPORT: {
                     struct uhid_event rep = {.type = UHID_SET_REPORT_REPLY};
                     rep.u.set_report_reply.id = u.u.set_report.id;
                     rep.u.set_report_reply.err = EIO;
-                    (void)write(vh, &rep, sizeof rep);
+                    if (write(vh, &rep, sizeof rep) != sizeof rep)
+                        errors++;
                     break;
                 }
                 }

@@ -6,17 +6,15 @@ Keep wireless XInput polling and use **L4, R4, L5, R5, gyro and rumble** in Stea
 
 ## Install
 
-1. Use the 2.4 GHz receiver in **XInput** mode. In Desktop Mode, run `lsusb -d 3537:1035` in Konsole. Only continue if it lists your receiver.
+1. Connect in **XInput** mode over 2.4 GHz. In Desktop Mode, check that `lsusb -d 3537:1035` lists your receiver.
 2. Extract the download, open the folder in Konsole and run `sudo ./install.sh`.
-3. Leave the controller in XInput. In Steam → Settings → Controller, look for **GameSir-G7 Pro 8K**.
+3. Stay in XInput. Steam → Settings → Controller should show **GameSir-G7 Pro 8K**.
 
 To uninstall, run `sudo /etc/gamesir-bridge/uninstall.sh`. This restores the standard Xbox driver.
 
 ## Bind buttons
 
-Open a game in **Library → controller icon → Edit Layout → Buttons**. Enable Steam Input and **Enable Back Grip Buttons** if prompted. L4/R4 are the rear buttons. L5/R5 are the small extra bumpers. For motion controls, open **Edit Layout → Gyro**.
-
-The game layout decides the defaults. Check **View Layout** and clear any duplicate onboard assignments.
+Select a game → **controller icon → Edit Layout → Buttons**. Enable Steam Input and back grips if prompted. L4/R4 are the rear buttons. L5/R5 are the extra bumpers. Use **View Layout** to check defaults and **Edit Layout → Gyro** for motion.
 
 ## Compatibility
 
