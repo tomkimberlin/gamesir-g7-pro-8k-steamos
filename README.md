@@ -15,14 +15,21 @@ The bridge preserves the receiver’s polling setting. Games can receive input a
 ## Install
 
 1. Connect in **XInput** mode over 2.4 GHz. In Desktop Mode, check that `lsusb -d 3537:1035` lists your receiver.
-2. Extract the download, open the folder in Konsole and run `sudo ./install.sh`.
+2. Extract the download, open the folder in Konsole and choose one command below.
 3. Stay in XInput. Steam → Settings → Controller should show **GameSir-G7 Pro 8K**.
 
-To uninstall, run `sudo /etc/gamesir-bridge/uninstall.sh`. This restores the standard Xbox driver.
+| Install command | Capture (+) and M |
+| --- | --- |
+| `sudo ./install.sh` | Standard Share input. M keeps its hardware functions. |
+| `sudo ./install.sh --steam-shortcuts` | **Capture** saves a Steam screenshot. **Tap M** for Quick Access. |
+
+The [optional shortcuts](NOTES.md#steam-shortcuts) use Steam’s default Guide bindings. To uninstall, upgrade or switch modes, run `sudo /etc/gamesir-bridge/uninstall.sh` first. This restores the standard Xbox driver.
 
 ## Bind buttons
 
 Select a game → **controller icon → Edit Layout → Buttons**. Enable Steam Input and back grips if prompted. L4/R4 are the rear buttons. L5/R5 are the extra bumpers. Use **View Layout** to check defaults and **Edit Layout → Gyro** for motion.
+
+**Need a mouse in a launcher?** Hold the GameSir logo and move the right stick. RB left-clicks, LB right-clicks and X opens the keyboard. Release the logo to resume play. Works with either install option on Steam’s default layout.
 
 ## Compatibility
 

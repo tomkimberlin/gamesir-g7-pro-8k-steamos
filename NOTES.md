@@ -4,6 +4,16 @@ The service claims USB interface 0 from xpad and reads Xbox 360 input directly. 
 
 The launcher opens /dev/uhid and drops privileges to deck. A udev rule grants access to the matching virtual controller. The physical receiver needs normal seat access to usbfs and hidraw. No custom kernel module or changes to Steam's global settings are required.
 
+## Steam shortcuts
+
+`sudo ./install.sh --steam-shortcuts` enables two actions across games. Press Capture (+) for Guide + RT (Steam screenshot). Tap and release M for Guide + A (Quick Access). Both were verified in a game on SteamOS. Custom Guide bindings can change the results.
+
+The bridge reads byte 60 of the enhanced report. Steam’s SDL mapping has a Share input (`misc1`) and four paddles, with no separate M input. The option consumes Share and sends the shortcuts on the same virtual pad. The receiver can still send Print Screen separately. No Steam layouts are edited.
+
+Tap M alone for up to 650 ms. The bridge waits 235 ms after release to filter double taps. Holding M longer or combining it with another button suppresses Quick Access. During each shortcut the bridge briefly sets other buttons and sticks to neutral (about 180 ms) to avoid triggering other Guide commands. Motion reports continue.
+
+The installer creates `/etc/gamesir-bridge/steam-shortcuts` only when requested. The service checks for this file when it connects to the receiver. Uninstalling removes it.
+
 ## Measurements
 
 On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam's SDL runtime reported each press independently, both sticks, both triggers and all three gyro axes. Rumble was confirmed on the controller.
