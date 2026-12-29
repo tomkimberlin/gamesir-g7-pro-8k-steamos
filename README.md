@@ -22,9 +22,18 @@ Run `sudo /etc/gamesir-bridge/uninstall.sh` to remove the bridge and restore the
 
 ## Steam Input polling rate (optional)
 
-The bridge leaves Steam’s global settings alone. To request 8 kHz in Steam Input, open `steam://open/console` in Desktop Mode and enter `controller_rate 125`. Check with `controller_rate`. Restore the 500 Hz default with `controller_rate 2000`.
+[Input Rate for Decky](https://github.com/tomkimberlin/decky-input-rate) lets you request **500 Hz to 8 kHz** from Quick Access. The bridge leaves this setting alone.
 
-This changes the requested interval for all Steam Input controllers. A readback of `125` confirms the setting only. [Gaming Mode startup, other rates and rollback](https://gist.github.com/tomkimberlin/f93f56ff83ce287506a16747bc65ec6d).
+Without Decky, open `steam://open/console` in Desktop Mode. Enter `controller_rate 125` to request 8 kHz, `controller_rate` to check it, or `controller_rate 2000` to restore 500 Hz. [Other rates and startup instructions](https://gist.github.com/tomkimberlin/f93f56ff83ce287506a16747bc65ec6d).
+
+This setting applies to all Steam Input controllers. A readback of `125` confirms the requested interval. Games may read input less often.
+
+<details>
+<summary>See the Decky panel</summary>
+
+<img src="https://raw.githubusercontent.com/tomkimberlin/decky-input-rate/main/assets/input-rate.png" width="348" alt="Input Rate in Decky with 8,000 Hz selected">
+
+</details>
 
 ## Bind buttons
 
