@@ -3,18 +3,13 @@ set -euo pipefail
 export PATH=/usr/bin:/bin
 cd -- "$(dirname -- "$0")"
 die() { echo "$*" >&2; exit 1; }
-usage='Usage: sudo ./install.sh [--steam-shortcuts]'
-shortcuts=0
-(( $# <= 1 )) || die "$usage"
-case ${1-} in
-    '') ;;
-    --steam-shortcuts) shortcuts=1 ;;
-    -h|--help)
-        echo "$usage"
-        echo '  --steam-shortcuts   Capture takes a Steam screenshot. Tap M for Quick Access.'
-        exit 0 ;;
-    *) die "$usage" ;;
-esac
+if (( $# )); then
+    if [[ $# == 1 && ( $1 == --help || $1 == -h ) ]]; then
+        echo 'Usage: sudo ./install.sh'
+        exit 0
+    fi
+    die 'Usage: sudo ./install.sh'
+fi
 [[ $EUID == 0 ]] || die 'Run sudo ./install.sh'
 [[ $(uname -m) == x86_64 ]] || die 'Requires x86-64.'
 grep -qxE 'ID="?steamos"?' /etc/os-release || die 'Requires SteamOS.'
@@ -37,7 +32,7 @@ mkdir -m 755 "$dir"
 rollback() {
     trap - ERR
     systemctl disable --now gamesir-bridge.service 2>/dev/null || true
-    rm -f -- "$unit" "$rule" "$dir/gamesir-bridge" "$dir/uninstall.sh" "$dir/steam-shortcuts"
+    rm -f -- "$unit" "$rule" "$dir/gamesir-bridge" "$dir/uninstall.sh"
     rmdir "$dir" || true
     systemctl daemon-reload
     udevadm control --reload-rules
@@ -45,9 +40,6 @@ rollback() {
 trap rollback ERR
 install -m 755 gamesir-bridge uninstall.sh "$dir/"
 setpriv --reuid=deck --regid=deck --init-groups --no-new-privs "$dir/gamesir-bridge" --self-test
-if (( shortcuts )); then
-    touch "$dir/steam-shortcuts"
-fi
 install -m 644 gamesir-bridge.service "$unit"
 install -m 644 70-gamesir-bridge.rules "$rule"
 systemctl daemon-reload
@@ -56,7 +48,4 @@ systemctl enable --now gamesir-bridge.service
 systemctl is-active --quiet gamesir-bridge.service
 trap - ERR
 echo 'Bridge enabled. Open Steam and connect the 2.4 GHz receiver in XInput mode.'
-if (( shortcuts )); then
-    echo 'Steam shortcuts enabled. Capture takes a screenshot. Tap M for Quick Access.'
-fi
 echo 'To remove it, run sudo /etc/gamesir-bridge/uninstall.sh'

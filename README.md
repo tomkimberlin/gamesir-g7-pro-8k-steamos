@@ -10,29 +10,24 @@ Keep **up to 8,000 Hz (8 kHz) USB polling** on the wireless receiver and bind **
 | XInput | 8,000 Hz | No |
 | **XInput with this bridge** | **8,000 Hz** | **Yes** |
 
-The bridge preserves the receiver’s polling setting. Games can receive input at a lower rate.
+**What does 8 kHz mean?** The host can poll the USB receiver every 0.125 ms. In one game, stick changes on Steam Input’s virtual Xbox controller typically arrived every 2 ms (about 500 Hz). We haven’t measured a latency advantage over native GameSir mode. [See the measurements](NOTES.md#measurements).
 
 ## Install
 
 1. Connect in **XInput** mode over 2.4 GHz. In Desktop Mode, check that `lsusb -d 3537:1035` lists your receiver.
-2. Extract the download, open the folder in Konsole and choose one command below.
+2. Extract the download, open the folder in Konsole and run `sudo ./install.sh`.
 3. Stay in XInput. Steam → Settings → Controller should show **GameSir-G7 Pro 8K**.
 
-| Install command | Capture (+) and M |
-| --- | --- |
-| `sudo ./install.sh` | Standard Share input. M keeps its hardware functions. |
-| `sudo ./install.sh --steam-shortcuts` | **Capture** saves a Steam screenshot. **Tap M** for Quick Access. |
-
-The [optional shortcuts](NOTES.md#steam-shortcuts) use Steam’s default Guide bindings. To uninstall, upgrade or switch modes, run `sudo /etc/gamesir-bridge/uninstall.sh` first. This restores the standard Xbox driver.
+Run `sudo /etc/gamesir-bridge/uninstall.sh` to remove the bridge and restore the Xbox driver. Do this before installing an update.
 
 ## Bind buttons
 
 Select a game → **controller icon → Edit Layout → Buttons**. Enable Steam Input and back grips if prompted. L4/R4 are the rear buttons. L5/R5 are the extra bumpers. Use **View Layout** to check defaults and **Edit Layout → Gyro** for motion.
 
-**Need a mouse in a launcher?** Hold the GameSir logo and move the right stick. RB left-clicks, LB right-clicks and X opens the keyboard. Release the logo to resume play. Works with either install option on Steam’s default layout.
+**Launcher mouse controls** · On Steam’s default layout, briefly hold the GameSir logo and move the right stick. RB left-clicks, LB right-clicks and X opens the keyboard.
 
 ## Compatibility
 
 Tested on SteamOS 3.10.3 with the `deck` user, one `3537:1035` receiver and revision 1.37. Other IDs, Bluetooth and wired mode are unsupported.
 
-Motion and extra buttons arrived at about 245 Hz. Steam’s virtual Xbox output ran at about 500 Hz in one game. [Measurements and troubleshooting](NOTES.md#measurements)
+Motion and extra buttons updated at about 245 Hz. [Troubleshooting](NOTES.md#troubleshooting)

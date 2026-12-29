@@ -72,11 +72,7 @@ static void encode(byte *out, const byte *x, const byte *ext) {
         swap16(out + 23 + i, ext + 13 + i);
     }
 }
-
-#include "steam-shortcuts.h"
-
 static void test(void) {
-    test_shortcuts();
     byte x[32] = {0}, e[64] = {0}, p[LEN] = {0};
     encode(p, x, e);
     assert(p[0] == 0x43 && p[1] == 0xa1 && p[2] == 0xc8);
@@ -179,7 +175,7 @@ static int heartbeat(int fd) {
     const byte ping[64] = {0x0f, 0xf2};
     return write(fd, ping, 64) == 64;
 }
-static int telemetry(int fd, byte *dst, struct shortcuts *keys) {
+static int telemetry(int fd, byte *dst) {
     byte b[128];
     int updated = 0;
     for (int j = 0; j < 64; j++) {
@@ -189,8 +185,6 @@ static int telemetry(int fd, byte *dst, struct shortcuts *keys) {
         if (n <= 0)
             return -1;
         if (n == 64 && b[0] == 0x12) {
-            if (keys)
-                shortcut_sample(keys, b, now());
             memcpy(dst, b, 64);
             updated++;
         }
@@ -203,7 +197,7 @@ static int ready(int fd) {
     struct pollfd p = {fd, POLLIN, 0};
     byte b[64];
     for (int i = 0; i < 8 && !stop; i++) {
-        if (poll(&p, 1, 75) > 0 && telemetry(fd, b, NULL) > 0)
+        if (poll(&p, 1, 75) > 0 && telemetry(fd, b) > 0)
             return 1;
     }
     return 0;
@@ -258,12 +252,6 @@ static int rumble(int fd, struct transfer *x, byte lo, byte hi) {
 }
 static int worker(struct receiver r, int vh, int duration) {
     (void)prctl(PR_SET_DUMPABLE, 0);
-    struct shortcuts state = {0};
-    struct shortcuts *keys = NULL;
-    if (vh >= 0 && access("/etc/gamesir-bridge/steam-shortcuts", F_OK) == 0) {
-        keys = &state;
-        fprintf(stderr, "Steam shortcuts enabled\n");
-    }
     struct transfer in[DEPTH], out;
     byte ext[64] = {0}, last[8] = {0}, pad[32] = {0}, lo = 0, hi = 0;
     int pending = 0, busy = 0, open_count = 0, first = 1, started = 0;
@@ -319,15 +307,8 @@ static int worker(struct receiver r, int vh, int duration) {
                 return error("GameSir heartbeat");
             beat = t + 800 * MS;
         }
-        if (t - last_extra > 150 * MS) {
+        if (t - last_extra > 150 * MS)
             memset(ext, 0, sizeof ext);
-            if (state.phase != IDLE && open_count && vh >= 0) {
-                encode(ev.u.input2.data, pad, ext);
-                if (!emit(vh, &ev))
-                    return error("release shortcut");
-            }
-            state = (struct shortcuts){0};
-        }
         if (t - last_extra > 2500 * MS) {
             fprintf(stderr, "Lost controller or telemetry, restoring XInput\n");
             return 1;
@@ -345,7 +326,7 @@ static int worker(struct receiver r, int vh, int duration) {
             break;
         int fresh = 0;
         if (fds[1].revents & POLLIN) {
-            int n = telemetry(r.extra, ext, open_count ? keys : NULL);
+            int n = telemetry(r.extra, ext);
             if (n < 0)
                 break;
             if (n > 0) {
@@ -367,7 +348,6 @@ static int worker(struct receiver r, int vh, int duration) {
                     first = 1;
                     break;
                 case UHID_CLOSE:
-                    state = (struct shortcuts){0};
                     open_count = 0;
                     lo = hi = 0;
                     pending = 1;
@@ -404,7 +384,6 @@ static int worker(struct receiver r, int vh, int duration) {
                 }
                 }
         }
-        int transition = keys && open_count && shortcut_tick(keys, now());
         if (fds[0].revents & POLLOUT)
             for (int k = 0; k < DEPTH; k++) {
                 struct usbdevfs_urb *u = NULL;
@@ -434,7 +413,7 @@ static int worker(struct receiver r, int vh, int duration) {
                         memcpy(last, b + 6, 8);
                     }
                     if (vh >= 0 && open_count) {
-                        if (first && state.phase == IDLE) {
+                        if (first) {
                             const byte zero[64] = {0};
                             encode(ev.u.input2.data, zero, zero);
                             if (!emit(vh, &ev))
@@ -442,8 +421,6 @@ static int worker(struct receiver r, int vh, int duration) {
                             first = 0;
                         }
                         encode(ev.u.input2.data, b, ext);
-                        shortcut_apply(keys, ev.u.input2.data);
-                        transition = 0;
                         if (!emit(vh, &ev))
                             return error("emit report");
                         emitted++;
@@ -460,16 +437,14 @@ static int worker(struct receiver r, int vh, int duration) {
                 if (ticks > 32)
                     ticks = 32;
                 encode(ev.u.input2.data, pad, ext);
-                shortcut_apply(keys, ev.u.input2.data);
                 while (ticks--) {
                     if (!emit(vh, &ev))
                         return error("test report");
                     emitted++;
                 }
             }
-        } else if (vh >= 0 && open_count && (transition || (benchfd < 0 && fresh && now() - last_in > MS))) {
+        } else if (benchfd < 0 && fresh && vh >= 0 && open_count && now() - last_in > MS) {
             encode(ev.u.input2.data, pad, ext);
-            shortcut_apply(keys, ev.u.input2.data);
             if (!emit(vh, &ev))
                 return error("emit telemetry");
             emitted++;

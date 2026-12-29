@@ -4,16 +4,6 @@ The service claims USB interface 0 from xpad and reads Xbox 360 input directly. 
 
 The launcher opens /dev/uhid and drops privileges to deck. A udev rule grants access to the matching virtual controller. The physical receiver needs normal seat access to usbfs and hidraw. No custom kernel module or changes to Steam's global settings are required.
 
-## Steam shortcuts
-
-`sudo ./install.sh --steam-shortcuts` enables two actions across games. Press Capture (+) for Guide + RT (Steam screenshot). Tap and release M for Guide + A (Quick Access). Both were verified in a game on SteamOS. Custom Guide bindings can change the results.
-
-The bridge reads byte 60 of the enhanced report. Steam’s SDL mapping has a Share input (`misc1`) and four paddles, with no separate M input. The option consumes Share and sends the shortcuts on the same virtual pad. The receiver can still send Print Screen separately. No Steam layouts are edited.
-
-Tap M alone for up to 650 ms. The bridge waits 235 ms after release to filter double taps. Holding M longer or combining it with another button suppresses Quick Access. During each shortcut the bridge briefly sets other buttons and sticks to neutral (about 180 ms) to avoid triggering other Guide commands. Motion reports continue.
-
-The installer creates `/etc/gamesir-bridge/steam-shortcuts` only when requested. The service checks for this file when it connects to the receiver. Uninstalling removes it.
-
 ## Measurements
 
 On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam's SDL runtime reported each press independently, both sticks, both triggers and all three gyro axes. Rumble was confirmed on the controller.
@@ -21,8 +11,8 @@ On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam'
 - On the same 2.4 GHz receiver (revision 1.37), native GameSir mode settled at a 1 ms USB input interval (1,000 Hz). XInput kept its 125 µs interval (8,000 Hz) with the bridge running. The bridge reads the extra controls through a second interface, so the primary interface can stay in XInput.
 - In native GameSir mode, the receiver sent 11,983 reports in 12 seconds. During steady movement, the left stick position changed about 100 times per second. Many reports repeated the previous position.
 - With live movement the busiest measured second had 4,631 changed stick packets and 4,687 virtual reports including telemetry. No matched before-and-after latency test was performed.
-- In a separate eight-second throughput test, Steam's controller thread read about 8,000 reports per second, estimated from bytes read divided by report size. This test repeated the current position. It measures throughput, not fresh samples or in-game delivery.
-- During one game, Steam read about 2,270–4,272 reports per second. Stick changes on Steam’s virtual Xbox pad were typically 2.007 ms apart (about 500 Hz). The bridge does not change Steam Input's client-wide polling interval. A game can see a lower rate than the receiver.
+- In a separate eight-second throughput test, Steam's controller thread read about 8,000 reports per second, estimated from bytes read divided by report size. This test repeated the current position. It measured how many reports Steam could read. It did not measure fresh samples or game delivery.
+- During one game, Steam read about 2,270–4,272 reports per second. Stick changes on Steam’s virtual Xbox pad were typically 2.007 ms apart (about 500 Hz). This measures changes at the virtual device. The game’s own read rate and end-to-end latency remain unknown. We haven’t run the same game test with plain XInput or native GameSir mode.
 - SDL reports a nominal sensor rate of 1,000 Hz. Physical motion updates were about 240–250 Hz. Games that use SDL's generated timestamps may need gyro sensitivity adjustments.
 
 ## Troubleshooting
