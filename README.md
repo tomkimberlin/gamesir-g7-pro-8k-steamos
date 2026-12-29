@@ -20,6 +20,12 @@ Keep **up to 8,000 Hz (8 kHz) USB polling** on the wireless receiver and bind **
 
 Run `sudo /etc/gamesir-bridge/uninstall.sh` to remove the bridge and restore the Xbox driver. Do this before installing an update.
 
+## Steam Input polling rate (optional)
+
+The bridge leaves Steam’s global settings alone. To request 8 kHz in Steam Input, open `steam://open/console` in Desktop Mode and enter `controller_rate 125`. Check with `controller_rate`. Restore the 500 Hz default with `controller_rate 2000`.
+
+This changes the requested interval for all Steam Input controllers. A readback of `125` confirms the setting only. [Gaming Mode startup, other rates and rollback](https://gist.github.com/tomkimberlin/f93f56ff83ce287506a16747bc65ec6d).
+
 ## Bind buttons
 
 Select a game → **controller icon → Edit Layout → Buttons**. Enable Steam Input and back grips if prompted. L4/R4 are the rear buttons. L5/R5 are the extra bumpers. Use **View Layout** to check defaults and **Edit Layout → Gyro** for motion.

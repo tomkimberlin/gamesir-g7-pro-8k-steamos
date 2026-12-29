@@ -15,6 +15,12 @@ On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam'
 - During one game, Steam read about 2,270–4,272 reports per second. Stick changes on Steam’s virtual Xbox pad were typically 2.007 ms apart (about 500 Hz). This measures changes at the virtual device. The game’s own read rate and end-to-end latency remain unknown. We haven’t run the same game test with plain XInput or native GameSir mode.
 - SDL reports a nominal sensor rate of 1,000 Hz. Physical motion updates were about 240–250 Hz. Games that use SDL's generated timestamps may need gyro sensitivity adjustments.
 
+## Steam Input polling interval
+
+The measurements above used Steam’s default 2,000 µs interval. The Steam client on our test machine reported `2000` for `controller_rate`. We requested 125 µs, restored 2,000 µs, then verified the optional Gaming Mode service set it back to 125 µs and exited. We have yet to measure game input or latency at the new setting.
+
+The [Steam Input polling guide](https://gist.github.com/tomkimberlin/f93f56ff83ce287506a16747bc65ec6d) covers the console command and the optional user service. Both work independently of this bridge. Removing the bridge leaves that setting alone.
+
 ## Troubleshooting
 
 - Check `systemctl status gamesir-bridge` and `journalctl -u gamesir-bridge -n 15`.
