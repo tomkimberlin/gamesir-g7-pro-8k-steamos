@@ -10,7 +10,7 @@ Keep **up to 8,000 Hz (8 kHz) USB polling** on the wireless receiver and bind **
 | XInput | 8,000 Hz | No |
 | **XInput with this bridge** | **8,000 Hz** | **Yes** |
 
-**What does 8 kHz mean?** The host can poll the USB receiver every 0.125 ms. In one game, stick changes on Steam Input’s virtual Xbox controller typically arrived every 2 ms (about 500 Hz). We haven’t measured a latency advantage over native GameSir mode. [See the measurements](NOTES.md#measurements).
+**What does 8 kHz mean?** SteamOS can poll the USB receiver every 0.125 ms. Steam Input has a separate setting. At 8 kHz, we measured up to **4,810 stick changes per second** on Steam’s virtual gamepad. [See the measurements](NOTES.md#steam-input-polling-interval).
 
 ## Install
 
@@ -22,7 +22,7 @@ Run `sudo /etc/gamesir-bridge/uninstall.sh` to remove the bridge and restore the
 
 ## Steam Input polling rate (optional)
 
-[Input Rate for Decky](https://github.com/tomkimberlin/decky-input-rate) lets you request **500 Hz to 8 kHz** from Quick Access. The bridge leaves this setting alone.
+[Input Rate for Decky](https://github.com/tomkimberlin/decky-input-rate) lets you choose **500 Hz to 8 kHz** in Quick Access. In a game, select **Test gamepad output** and circle a stick for three seconds. The bridge itself leaves this setting alone.
 
 Without Decky, open `steam://open/console` in Desktop Mode. Enter `controller_rate 125` to request 8 kHz, `controller_rate` to check it, or `controller_rate 2000` to restore 500 Hz. [Other rates and startup instructions](https://gist.github.com/tomkimberlin/f93f56ff83ce287506a16747bc65ec6d).
 

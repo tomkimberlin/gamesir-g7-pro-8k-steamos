@@ -17,7 +17,11 @@ On one SteamOS 3.10.3 machine, Steam recognized all four paddle mappings. Steam'
 
 ## Steam Input polling interval
 
-The measurements above used Steam’s default 2,000 µs interval. The Steam client on our test machine reported `2000` for `controller_rate`. We requested 125 µs, restored 2,000 µs, then verified the optional Gaming Mode service set it back to 125 µs and exited. We have yet to measure game input or latency at the new setting.
+The measurements above used Steam’s default 2,000 µs interval. The Steam client on our test machine reported `2000` for `controller_rate`. We requested 125 µs, restored 2,000 µs, then verified the optional Gaming Mode service set it back to 125 µs and exited.
+
+With [Input Rate for Decky](https://github.com/tomkimberlin/decky-input-rate) set to 8,000 Hz, we compared the GameSir bridge and Steam’s virtual Xbox gamepad over the same one-second windows. The best single-stick window had 4,595 changes at the bridge and 4,428 at Steam’s output. Moving both sticks gave 4,963 and 4,810 respectively. A packet changing both sticks counted once.
+
+These are separate runs from the 500 Hz test above. The counts measure changed positions. We haven’t measured how often the game reads them or how much latency changes.
 
 The [Steam Input polling guide](https://gist.github.com/tomkimberlin/f93f56ff83ce287506a16747bc65ec6d) covers the console command and the optional user service. Both work independently of this bridge. Removing the bridge leaves that setting alone.
 
